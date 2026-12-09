@@ -1,5 +1,11 @@
 # Planning Poker — Agent Instructions
 
+## Keeping this file up to date
+
+- Update this file whenever an important addition is made to the project or its docs (new skill, new doc, new top-level folder, architecture or API contract change, new behaviour rule).
+- Keep the **Repository layout** table, **Architecture**, and **Backend API summary** in sync with the actual repository and `docs/api-contract.md`.
+- Make the update in the same change (or pull request) that introduces the addition.
+
 ## Project
 
 Planning Poker is a web application for agile estimation. Team members join a shared room, vote privately on a work item, reveal the votes together and agree on an estimate.
@@ -13,7 +19,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 | Path | Contents |
 |---|---|
 | `docs/api-contract.md` | Full backend API contract — read it before touching networking code |
-| `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`) |
+| `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`), `pull-request` (create/update PRs with a description of what changed, via `gh`) |
 | `.backlog/config.json` | Backlog config (project name, organisation, project number) |
 | `transcripts/` | `in/`, `out/`, `archive/` folders used by the `process-transcripts` skill |
 | `README.md` | Project overview and getting started |
