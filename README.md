@@ -34,6 +34,8 @@ Preflight check: Copilot Chat must reply to `Hello`.
 
 The application is built as a static site and deployed to GitHub Pages.
 
+Live site: https://ai-assisted-coding-training.github.io/ai-assisted-training-gdansk-PrincipalTeam/
+
 ## How we work
 
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
