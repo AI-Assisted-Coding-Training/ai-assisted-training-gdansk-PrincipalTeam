@@ -34,6 +34,11 @@ Planning Poker: a static frontend for agile estimation. Team members join a shar
 - The backend protocol is defined in [docs/api-contract.md](docs/api-contract.md). Read it before changing any networking code, and update the code, not the contract, if they disagree.
 - Use the `backlog-assistant` skill to fetch or refine backlog tickets.
 
+## Git workflow
+
+- Use the `commit-push-pr` skill (`.agents/skills/commit-push-pr/`) to commit, push and open a pull request to `main`. It needs the `gh` CLI to be authenticated.
+- Never commit directly to `main` and never force push. PR descriptions must explain why decisions were made, not only what changed.
+
 ## Backend integration
 
 - WebSocket URL: `wss://planning-poker-backend-ymq7.onrender.com/ws?room=<roomId>&name=<displayName>[&deck=<deckName>]`. Keep the host in a single constant.
