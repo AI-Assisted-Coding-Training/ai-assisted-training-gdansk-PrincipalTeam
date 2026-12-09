@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning Poker — Coming soon</title>
+  <meta name="description" content="Planning Poker: join a room, vote privately, reveal together and agree on an estimate. Coming soon.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1020'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23a78bfa'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --ink: #eef1ff;
+      --muted: #a4abc8;
+      --violet: #a78bfa;
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --card-w: clamp(78px, 17vw, 128px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.25rem;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Aurora background */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aurora span {
+      position: absolute;
+      width: 55vmax;
+      height: 55vmax;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.45;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+    .aurora span:nth-child(1) { background: var(--violet); top: -20vmax; left: -15vmax; }
+    .aurora span:nth-child(2) { background: var(--cyan); bottom: -25vmax; right: -15vmax; animation-delay: -7s; opacity: 0.35; }
+    .aurora span:nth-child(3) { background: var(--pink); top: 30%; left: 45%; width: 35vmax; height: 35vmax; animation-delay: -13s; opacity: 0.25; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(8vmax, 6vmax) scale(1.2); }
+    }
+
+    /* Subtle grid overlay */
+    .grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 760px);
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .pill i {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      70%  { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+    }
+
+    h1 {
+      margin: 1.4rem 0 0.8rem;
+      font-size: clamp(2.6rem, 9vw, 5.5rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+    h1 .grad {
+      background: linear-gradient(100deg, var(--violet), var(--cyan) 50%, var(--pink));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+
+    .tagline {
+      margin: 0 auto;
+      max-width: 34rem;
+      font-size: clamp(1rem, 2.6vw, 1.25rem);
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .tagline b { color: var(--ink); font-weight: 600; }
+
+    /* Card fan */
+    .fan {
+      display: flex;
+      justify-content: center;
+      margin: clamp(2.2rem, 7vw, 3.5rem) 0 1.8rem;
+      padding-top: 1.5rem;
+      perspective: 1000px;
+    }
+
+    .card {
+      --rot: calc((var(--i) - 2) * 9deg);
+      --lift: 0rem;
+      width: var(--card-w);
+      aspect-ratio: 5 / 7;
+      margin: 0 calc(var(--card-w) * -0.14);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transform: translateY(var(--lift)) rotate(var(--rot));
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      animation: float 5s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -0.9s);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card:nth-child(2), .card:nth-child(4) { --lift: 0.6rem; }
+    .card:nth-child(1), .card:nth-child(5) { --lift: 1.2rem; }
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(calc(var(--lift) - 1.2rem)) rotate(var(--rot)) scale(1.06);
+      z-index: 2;
+    }
+    .card:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; border-radius: 14px; }
+
+    @keyframes float {
+      0%, 100% { translate: 0 0; }
+      50%      { translate: 0 -8px; }
+    }
+
+    .inner {
+      display: block;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.4, 1);
+      transition-delay: calc(var(--i) * 70ms);
+    }
+    .card[aria-pressed="true"] .inner { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: clamp(10px, 2vw, 16px);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .back {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22) 0 18%, transparent 19%),
+        repeating-conic-gradient(from 0deg, #4c1d95 0 15deg, #6d28d9 0 30deg);
+      display: grid;
+      place-items: center;
+      font-size: calc(var(--card-w) * 0.38);
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+    .back::after {
+      content: "";
+      position: absolute;
+      inset: 7%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: inherit;
+    }
+
+    .front {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #ffffff, #e4e8ff);
+      color: #1b1446;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: calc(var(--card-w) * 0.46);
+      letter-spacing: -0.04em;
+    }
+    .front::before,
+    .front::after {
+      content: attr(data-v);
+      position: absolute;
+      font-size: calc(var(--card-w) * 0.16);
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .front::before { top: 7%; left: 10%; }
+    .front::after  { bottom: 7%; right: 10%; transform: rotate(180deg); }
+    .card:nth-child(odd) .front { color: #5b21b6; }
+    .card:nth-child(even) .front { color: #0e7490; }
+
+    /* Reveal button */
+    .reveal {
+      appearance: none;
+      border: 0;
+      padding: 0.9rem 2rem;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      color: #0b1020;
+      background: linear-gradient(100deg, var(--violet), var(--cyan));
+      box-shadow: 0 10px 30px -8px rgba(167, 139, 250, 0.7);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .reveal:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -8px rgba(34, 211, 238, 0.7); }
+    .reveal:active { transform: translateY(0); }
+    .reveal:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+    .hint {
+      margin: 1.2rem 0 0;
+      min-height: 1.5em;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: clamp(2rem, 6vw, 3.5rem);
+      font-size: 0.8rem;
+      color: rgba(164, 171, 200, 0.7);
+    }
+
+    @media (max-width: 420px) {
+      .card { margin: 0 calc(var(--card-w) * -0.2); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="grid" aria-hidden="true"></div>
+
+  <main>
+    <div class="pill"><i aria-hidden="true"></i> Coming soon</div>
+
+    <h1>Planning <span class="grad">Poker</span></h1>
+
+    <p class="tagline">
+      <b>Join a room.</b> <b>Vote privately.</b> <b>Reveal together.</b>
+      Agile estimation, without the awkward anchoring.
+    </p>
+
+    <div class="fan" role="group" aria-label="Sample estimation cards">
+      <button class="card" style="--i:0" type="button" aria-pressed="false" aria-label="Card 1">
+        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="1">1</span></span>
+      </button>
+      <button class="card" style="--i:1" type="button" aria-pressed="false" aria-label="Card 3">
+        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="3">3</span></span>
+      </button>
+      <button class="card" style="--i:2" type="button" aria-pressed="false" aria-label="Card 5">
+        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="5">5</span></span>
+      </button>
+      <button class="card" style="--i:3" type="button" aria-pressed="false" aria-label="Card 8">
+        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="8">8</span></span>
+      </button>
+      <button class="card" style="--i:4" type="button" aria-pressed="false" aria-label="Card 13">
+        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="13">13</span></span>
+      </button>
+    </div>
+
+    <button class="reveal" id="reveal" type="button">Reveal the cards</button>
+    <p class="hint" id="hint" aria-live="polite">Votes stay hidden until everyone is ready.</p>
+
+    <footer>&copy; Planning Poker &middot; Something good is on the way</footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const button = document.getElementById('reveal');
+      const hint = document.getElementById('hint');
+
+      function render() {
+        const flipped = cards.filter((c) => c.getAttribute('aria-pressed') === 'true').length;
+        const all = flipped === cards.length;
+        button.textContent = all ? 'Reset' : 'Reveal the cards';
+        hint.textContent = all
+          ? 'All votes revealed. Estimate it together.'
+          : 'Votes stay hidden until everyone is ready.';
+      }
+
+      function setAll(value) {
+        cards.forEach((c) => c.setAttribute('aria-pressed', String(value)));
+        render();
+      }
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const next = card.getAttribute('aria-pressed') !== 'true';
+          card.setAttribute('aria-pressed', String(next));
+          render();
+        });
+      });
+
+      button.addEventListener('click', () => {
+        const all = cards.every((c) => c.getAttribute('aria-pressed') === 'true');
+        setAll(!all);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -12,6 +12,8 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 | Path | Contents |
 |---|---|
+| `index.html` | The application: a single self-contained HTML file (currently a "Coming soon" page) |
+| `.github/workflows/deploy-pages.yml` | Deploys `index.html` to GitHub Pages on every push to `main` (Pages source must be set to "GitHub Actions") |
 | `docs/api-contract.md` | Full backend API contract — read it before touching networking code |
 | `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`) |
 | `.backlog/config.json` | Backlog config (project name, organisation, project number) |
@@ -21,6 +23,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 ## Architecture
 
 - Deployed as a static site on GitHub Pages (no server-side rendering or rewrites; keep the room ID in a query param or hash fragment).
+- The deploy workflow copies only `index.html` into the published artifact; if the app ever needs additional files, update the "Stage site" step in `.github/workflows/deploy-pages.yml`.
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
 
