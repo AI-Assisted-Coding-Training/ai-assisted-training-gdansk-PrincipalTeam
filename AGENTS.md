@@ -33,7 +33,9 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
 - The start screen owns the shared `mode` state (`playful` or `professional`), reflected by `mode-playful` or `mode-professional` on the root element. Future animations, card effects, and gamification must use this shared state/class: professional mode excludes them, and playful effects must honour reduced motion. Do not define separate mode state for those features.
+- Playful visuals use an original neon retro-arcade aesthetic with original mascot artwork. Keep animation styling scoped to playful mode and honor reduced-motion preferences.
 - Team achievements are derived only from the latest revealed vote snapshot, shown and politely announced in playful mode, and kept in memory only. Do not rank or single out participants; clear achievements on reset, disconnect or leave.
+- In playful mode, render each participant's revealed estimate as a named card in the galaxy field, derived from the latest snapshot. Animate cards only on a new reveal, skip motion for reduced-motion preferences, and clear the field on reset, disconnect or leave. Professional mode keeps the existing vote badges.
 
 ## Backend API summary (details in `docs/api-contract.md`)
 
