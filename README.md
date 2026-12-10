@@ -16,6 +16,10 @@ A web application for agile estimation. Team members join a shared room, vote pr
 
 Preflight check: Copilot Chat must reply to `Hello`.
 
+## Experience modes
+
+On the start screen, use the Professional mode switch to choose a playful or professional experience. The choice is saved on this device and stays fixed while you are in a room. If the browser cannot save it, playful mode is used for that visit. Reduced-motion preferences are respected in both modes.
+
 ## Getting started
 
 1. Clone the repository.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="mode-playful">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -187,6 +187,35 @@
     .btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    .mode-setting { margin: 0 0 1.2rem; }
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 600;
+    }
+    .mode-switch-indicator {
+      width: 2.5rem;
+      height: 1.4rem;
+      padding: 0.15rem;
+      border: 1px solid var(--muted);
+      border-radius: 999px;
+      background: rgba(11, 16, 32, 0.7);
+    }
+    .mode-switch-indicator::after {
+      content: '';
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    .mode-switch[aria-checked="true"] .mode-switch-indicator { background: var(--cyan); }
+    .mode-switch[aria-checked="true"] .mode-switch-indicator::after {
+      transform: translateX(1.05rem);
+      background: var(--bg);
+    }
+
     .room-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
     .list-title {
       margin: 0 0 0.6rem;
@@ -222,11 +251,22 @@
     .badge.host { border-color: var(--violet); background: var(--violet); color: #0b1020; }
     .badge.you { border-color: var(--cyan); color: var(--cyan); }
 
+    .mode-professional .aurora { display: none; }
+    .mode-professional h1 .grad {
+      background: none;
+      color: var(--ink);
+    }
+    .mode-professional *, .mode-professional *::before, .mode-professional *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
-        transition-duration: 0.01ms !important;
-        transition-delay: 0s !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
       }
     }
   </style>
@@ -252,6 +292,13 @@
           <label for="display-name">Display name</label>
           <input id="display-name" name="displayName" type="text" autocomplete="nickname" aria-describedby="name-help start-alert">
           <p class="help" id="name-help">Up to 32 characters. Leave empty to join as Guest.</p>
+        </div>
+        <div class="mode-setting">
+          <button class="btn mode-switch" id="mode-switch" type="button" role="switch" aria-checked="false" aria-describedby="mode-status">
+            <span class="mode-switch-indicator" aria-hidden="true"></span>
+            Professional mode
+          </button>
+          <p class="help" id="mode-status" role="status" aria-live="polite"></p>
         </div>
         <div class="room-actions">
           <button class="btn primary" id="start-submit" type="submit">Create room</button>
@@ -283,6 +330,7 @@
       const BACKEND_WS = 'wss://planning-poker-backend-ymq7.onrender.com/ws';
       const DECK = 'fibonacci';
       const NAME_KEY = 'planning-poker-name';
+      const MODE_KEY = 'planning-poker-mode';
       const MAX_NAME_LENGTH = 32;
       const ROOM_PATTERN = /^[a-z0-9]{4,32}(-[a-z0-9]{4,32})*$/;
       const MAX_ROOM_LENGTH = 128;
@@ -304,6 +352,8 @@
         startAlert: $('start-alert'),
         form: $('start-form'),
         name: $('display-name'),
+        modeSwitch: $('mode-switch'),
+        modeStatus: $('mode-status'),
         submit: $('start-submit'),
         roomScreen: $('room-screen'),
         roomTitle: $('room-title'),
@@ -320,6 +370,35 @@
       // The current room session, or null when not in a room
       let session = null;
       let copyTimer = null;
+      let mode = loadSavedMode();
+
+      function loadSavedMode() {
+        try {
+          return localStorage.getItem(MODE_KEY) === 'professional' ? 'professional' : 'playful';
+        } catch (_) {
+          return 'playful';
+        }
+      }
+
+      function renderMode(message) {
+        document.documentElement.classList.toggle('mode-playful', mode === 'playful');
+        document.documentElement.classList.toggle('mode-professional', mode === 'professional');
+        el.modeSwitch.setAttribute('aria-checked', String(mode === 'professional'));
+        el.modeStatus.textContent = message || `${mode === 'professional' ? 'Professional' : 'Playful'} mode selected.`;
+      }
+
+      function toggleMode() {
+        if (!el.roomScreen.hidden) return;
+        const nextMode = mode === 'playful' ? 'professional' : 'playful';
+        try {
+          localStorage.setItem(MODE_KEY, nextMode);
+          mode = nextMode;
+          renderMode();
+        } catch (_) {
+          mode = 'playful';
+          renderMode('Unable to save your choice. Playful mode is active for this visit.');
+        }
+      }
 
       // Room IDs and display names
 
@@ -626,6 +705,7 @@
       }
 
       el.form.addEventListener('submit', onSubmit);
+      el.modeSwitch.addEventListener('click', toggleMode);
       el.copy.addEventListener('click', copyLink);
       el.leave.addEventListener('click', leaveRoom);
       window.addEventListener('popstate', () => {
@@ -633,6 +713,7 @@
         showStartScreen();
       });
 
+      renderMode();
       showStartScreen();
     })();
   </script>
