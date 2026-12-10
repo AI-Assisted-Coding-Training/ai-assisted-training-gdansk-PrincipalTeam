@@ -18,7 +18,11 @@ Preflight check: Copilot Chat must reply to `Hello`.
 
 ## Experience modes
 
-On the start screen, use the Professional mode switch to choose a playful or professional experience. The choice is saved on this device and stays fixed while you are in a room. If the browser cannot save it, playful mode is used for that visit. Reduced-motion preferences are respected in both modes.
+On the start screen, use the Professional mode switch to choose a playful or professional experience. The choice is saved on this device and stays fixed while you are in a room. If the browser cannot save it, playful mode is used for that visit. Playful mode has an original neon retro-arcade look with animated grid, glow, card effects, and three original mascots; professional mode keeps the interface restrained. Reduced-motion preferences disable animations in both modes.
+
+After votes are revealed in playful mode, the room shows shared team achievements such as **Unanimous** or **Close call**. These are derived from the revealed votes and are not shown in professional mode.
+
+Playful-mode reveals also arrange each participant's estimate as a named card in a neon galaxy. Cards arc into the constellation on reveal; the final layout appears immediately when reduced motion is enabled.
 
 ## Getting started
 
