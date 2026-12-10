@@ -32,6 +32,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 - The deploy workflow copies only `index.html` into the published artifact; if the app ever needs additional files, update the "Stage site" step in `.github/workflows/deploy-pages.yml`.
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
+- The start screen owns the shared `mode` state (`playful` or `professional`), reflected by `mode-playful` or `mode-professional` on the root element. Future animations, card effects, and gamification must use this shared state/class: professional mode excludes them, and playful effects must honour reduced motion. Do not define separate mode state for those features.
 
 ## Backend API summary (details in `docs/api-contract.md`)
 
@@ -52,6 +53,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 ## Frontend behaviour rules
 
+- Default to playful mode; remember a valid choice in local storage. If saving fails, use playful for the visit. The mode cannot change in a room; ignore changes from other tabs until reload.
 - No reconnect/resume on the backend: every connection is a new user (new `id`, no vote, no host rights). Implement client-side reconnect that repeats the normal join flow; on close code `1001 "server_shutdown"` retry after a short delay (the host may be spinning up).
 - The backend is hosted on Render and may be asleep (cold start): show a "connecting…" state, optionally wake it with `GET /health` (no-cors/opaque or image-less ping; the response isn't readable cross-origin) before opening the socket, and retry with backoff.
 - Browsers do not expose the HTTP status of a rejected WebSocket upgrade. If the socket fails before `welcome`, validate `room`/`name`/`deck` client-side first, then show a generic "invalid room or room is full" message rather than assuming a network failure.
