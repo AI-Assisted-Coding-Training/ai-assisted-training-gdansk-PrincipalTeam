@@ -43,6 +43,7 @@ check your selection and vote again after reconnecting.
 | Path | Contents |
 |---|---|
 | `docs/` | Project documentation, including the [API contract](docs/api-contract.md) |
+| `tests/` | Development-only tests (not deployed); run with `node --test tests/room.test.js` |
 | `.agents/skills/` | Agent skills |
 | `AGENTS.md` | Instructions for AI agents working in this repository |
 
