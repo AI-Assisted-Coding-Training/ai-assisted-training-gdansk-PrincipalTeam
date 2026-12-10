@@ -20,6 +20,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 |---|---|
 | `index.html` | The application: a single self-contained HTML file. Start screen (create room / join via `?room=` link), connecting/failed screens and the room screen with the live people list. Its `#7-core` script section is DOM-free so the tests can load it |
 | `tests/` | Development-only tests, not deployed. `node --test tests/room.test.js` covers room ID/name validation, duplicate-name numbering and the connection/retry logic (fake timers and sockets) |
+| `index.html` | The application: a single self-contained HTML file (create/join, live room, private voting, reveal, reset and playful team achievements) |
 | `.github/workflows/deploy-pages.yml` | Deploys `index.html` to GitHub Pages on every push to `main` (Pages source must be set to "GitHub Actions") |
 | `docs/api-contract.md` | Full backend API contract — read it before touching networking code |
 | `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `implement-ticket` (ticket → branch → plan/grill/implement/test → PR, each task reviewed by a different-model-family subagent), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`), `pull-request` (create/update PRs with a description of what changed, via `gh`) |
@@ -31,8 +32,14 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 - Deployed as a static site on GitHub Pages (no server-side rendering or rewrites; keep the room ID in a query param or hash fragment).
 - The deploy workflow copies only `index.html` into the published artifact; if the app ever needs additional files, update the "Stage site" step in `.github/workflows/deploy-pages.yml`.
+- Pages upload and deployment must use the same artifact name, unique to `github.run_id` and `github.run_attempt`, so reruns do not match artifacts from earlier attempts.
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
+- The start screen owns the shared `mode` state (`playful` or `professional`), reflected by `mode-playful` or `mode-professional` on the root element. Future animations, card effects, and gamification must use this shared state/class: professional mode excludes them, and playful effects must honour reduced motion. Do not define separate mode state for those features.
+- Playful visuals use an original neon retro-arcade aesthetic with original mascot artwork. Keep animation styling scoped to playful mode and honor reduced-motion preferences.
+- Team achievements are derived only from the latest revealed vote snapshot, shown and politely announced in playful mode, and kept in memory only. Do not rank or single out participants; clear achievements on reset, disconnect or leave.
+- In playful mode, render each participant's revealed estimate as a named card in the galaxy field, derived from the latest snapshot. Animate cards only on a new reveal, skip motion for reduced-motion preferences, and clear the field on reset, disconnect or leave. Professional mode keeps the existing vote badges.
+- Playful mode presents a poker table and card-shaped estimates. A local vote sends a decorative card to the table without exposing private votes; clear it on reveal, reset, errors, disconnect or leave and use static feedback for reduced motion. Keep professional mode unchanged.
 
 ## Backend API summary (details in `docs/api-contract.md`)
 
@@ -53,12 +60,14 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 ## Frontend behaviour rules
 
+- Default to playful mode; remember a valid choice in local storage. If saving fails, use playful for the visit. The mode cannot change in a room; ignore changes from other tabs until reload.
 - No reconnect/resume on the backend: every connection is a new user (new `id`, no vote, no host rights). Implement client-side reconnect that repeats the normal join flow; on close code `1001 "server_shutdown"` retry after a short delay (the host may be spinning up).
 - The backend is hosted on Render and may be asleep (cold start): show a "connecting…" state, optionally wake it with `GET /health` (no-cors/opaque or image-less ping; the response isn't readable cross-origin) before opening the socket, and retry with backoff. Current implementation (story #7): each attempt times out after 10 s, with one immediate attempt then up to 5 retries 3 s apart, after which it shows "Invalid room or room is full" (never reached `welcome`) or "Service unavailable" (a working connection was lost) and stops retrying.
 - Browsers do not expose the HTTP status of a rejected WebSocket upgrade. If the socket fails before `welcome`, validate `room`/`name`/`deck` client-side first, then show a generic "invalid room or room is full" message rather than assuming a network failure.
 - Inbound messages are rate limited (`Rate limit exceeded`, threshold undocumented): never send votes in bursts; debounce/disable controls after clicking.
 - Determine host from `state.hostId` (it can change at runtime) and "me" from `welcome.userId`.
 - Hide/disable reveal and reset for non-hosts, but treat server `error` messages as the source of truth.
+- Offer the Fibonacci values 0, 1, 2, 3, 5, 8, 13, 21 and unsure (`?`); show a participant's own choice locally and clear it on errors or disconnection. Reveal is enabled only when all current participants have voted; reset is offered after reveal.
 - Display names are not unique; disambiguate by `id` if needed. Vote values are returned verbatim, so normalise in the UI if desired.
 - No authentication: room IDs are shareable join codes, not secrets.
 - Treat all user-supplied text (names, vote values) as untrusted — never inject it as HTML.
