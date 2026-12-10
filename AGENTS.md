@@ -30,6 +30,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 - Deployed as a static site on GitHub Pages (no server-side rendering or rewrites; keep the room ID in a query param or hash fragment).
 - The deploy workflow copies only `index.html` into the published artifact; if the app ever needs additional files, update the "Stage site" step in `.github/workflows/deploy-pages.yml`.
+- Pages upload and deployment must use the same artifact name, unique to `github.run_id` and `github.run_attempt`, so reruns do not match artifacts from earlier attempts.
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
 - The start screen owns the shared `mode` state (`playful` or `professional`), reflected by `mode-playful` or `mode-professional` on the root element. Future animations, card effects, and gamification must use this shared state/class: professional mode excludes them, and playful effects must honour reduced motion. Do not define separate mode state for those features.
