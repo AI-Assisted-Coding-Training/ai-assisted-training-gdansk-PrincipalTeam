@@ -11,6 +11,8 @@ The work has three buckets, run in order. Do not skip ahead; each bucket ends wi
 2. [Development workflow](#2-development-workflow)
 3. [Create and publish PR](#3-create-and-publish-pr)
 
+**Every task is followed by an independent review** by a subagent from a different model family; see [Task review](#task-review). A task is not finished until its review is done.
+
 ## 1. Fetch ticket
 
 1. **Identify the ticket.** Use the issue number or URL from the user's message. If none was given, ask for it in chat. Resolve the repository with `gh repo view --json nameWithOwner -q .nameWithOwner`.
@@ -91,8 +93,40 @@ Use the `pull-request` skill for this bucket and follow it exactly. Specifics fo
 5. After approval: `git push -u origin HEAD`, then `gh pr create --base <default-branch> --title "<title>" --body-file <tmpfile>`, deleting the temp file afterwards.
 6. Return the PR URL.
 
+## Task review
+
+After **each task**, run a review subagent before moving on. The tasks are: fetch ticket (1), read the ticket (2.1), plan (2.2), grilling outcome (2.3), implement (2.4), tests (2.5) and the PR draft (3). Run the review before showing the PR to the user for approval.
+
+### How to run it
+
+1. **Pick a different model family.** Use the `task` tool with the `model` parameter set explicitly (this skill explicitly requires it, so overriding the default is allowed). The reviewer's model family must differ from the family of the model running this session: if you are a Claude model, use a GPT or Gemini model; if you are a GPT model, use a Claude or Gemini model; if you are a Gemini model, use a Claude or GPT model. If you are unsure which family you are, ask the user once and remember the answer for the run. Pick from the models the `task` tool lists as available; never fall back to the same family. If no other family is available, tell the user and ask how to proceed instead of silently skipping the review.
+2. **Pick the agent type.** `code-review` for 2.4 and 2.5 (it reviews the diff); `rubber-duck` for everything else.
+3. **Give it everything it needs**, since it has no session context: the ticket (title, body, acceptance criteria), the task just completed and its output (branch name, plan, settled grilling decisions, `git --no-pager diff` summary, test results or PR draft), and the repo constraints from `AGENTS.md`. Name the files to read rather than pasting large content. Never include secrets or tokens.
+4. **Make it read-only and bounded.** Ask for a review only: no edits, commits or GitHub writes. Ask for findings ranked by severity, each with evidence (file/line or ticket reference) and a suggested fix, and an explicit "no issues" if there are none.
+5. **Run it synchronously** and wait for the result.
+
+### What each review checks
+
+| Task | Reviewer checks |
+|---|---|
+| 1 Fetch ticket | Right issue; branch name follows `<n>-<slug>`; based on the up-to-date default branch; no stray or lost changes |
+| 2.1 Read the ticket | Acceptance criteria and constraints extracted correctly; nothing invented; ambiguities listed |
+| 2.2 Plan | Every acceptance criterion mapped; repo constraints respected (single `index.html`, no frameworks, untrusted text, API contract); risks missed |
+| 2.3 Grilling | Decisions recorded accurately; no open question silently assumed; conflicts with the ticket or `docs/api-contract.md` flagged |
+| 2.4 Implement | Each acceptance criterion met; bugs, security (HTML injection), accessibility and API-contract compliance; no unrelated changes |
+| 2.5 Tests | Tests cover each acceptance criterion and the failure paths; they would fail without the change; no flaky timing; nothing added to the deployed artifact |
+| 3 PR draft | Description matches the real diff; criteria ticked only if verified; `Closes #<n>` present; deviations from the ticket disclosed |
+
+### Handling the findings
+
+- Triage every finding yourself: **fix**, **dismiss with a reason**, or **escalate to the user** if it needs a decision.
+- Fix valid findings, then re-run the review on the changed work. At most **two** review rounds per task; if issues remain after that, present them to the user.
+- Summarise each review to the user in a line or two: reviewer model, findings, and what you did about each. Show the full text only if asked.
+- Do not start the next task until the review is finished and its findings are resolved or acknowledged by the user.
+
 ## Rules
 
+- Every task gets a cross-model-family review (see [Task review](#task-review)); never skip it without the user's say-so.
 - One ticket per run. Never start a second ticket on the same branch.
 - Never push to or commit on the default branch.
 - Hard gates: user confirmation at the end of grilling (2.3) and user approval before publishing the PR (3.4). All GitHub write operations (push, PR creation) happen only after approval.
