@@ -37,6 +37,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 - Playful visuals use an original neon retro-arcade aesthetic with original mascot artwork. Keep animation styling scoped to playful mode and honor reduced-motion preferences.
 - Team achievements are derived only from the latest revealed vote snapshot, shown and politely announced in playful mode, and kept in memory only. Do not rank or single out participants; clear achievements on reset, disconnect or leave.
 - In playful mode, render each participant's revealed estimate as a named card in the galaxy field, derived from the latest snapshot. Animate cards only on a new reveal, skip motion for reduced-motion preferences, and clear the field on reset, disconnect or leave. Professional mode keeps the existing vote badges.
+- Playful mode presents a poker table and card-shaped estimates. A local vote sends a decorative card to the table without exposing private votes; clear it on reveal, reset, errors, disconnect or leave and use static feedback for reduced motion. Keep professional mode unchanged.
 
 ## Backend API summary (details in `docs/api-contract.md`)
 
