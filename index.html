@@ -210,6 +210,7 @@
     .person.me { border-color: var(--cyan); }
     .person-name { font-weight: 600; overflow-wrap: anywhere; }
     .badge {
+      max-width: 100%;
       padding: 0.15rem 0.55rem;
       border: 1px solid var(--muted);
       border-radius: 999px;
@@ -218,9 +219,18 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--ink);
+      overflow-wrap: anywhere;
     }
     .badge.host { border-color: var(--violet); background: var(--violet); color: #0b1020; }
     .badge.you { border-color: var(--cyan); color: var(--cyan); }
+
+    .voting { margin-top: 1.5rem; }
+    .cards { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .card { min-width: 3.2rem; min-height: 3.2rem; padding: 0.5rem; border-radius: 10px; }
+    .card[aria-pressed="true"] { border-color: var(--cyan); background: var(--cyan); color: var(--bg); }
+    .card[aria-disabled="true"] { cursor: wait; }
+    .round-status { margin: 0.8rem 0; color: var(--ink); }
+    .voting-actions { margin-top: 0.8rem; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -270,6 +280,25 @@
       <p class="status" id="copy-status" role="status"></p>
       <h3 class="list-title" id="people-title">People</h3>
       <ul class="people" id="people" aria-labelledby="people-title"></ul>
+      <section class="voting" aria-labelledby="voting-title">
+        <h3 class="list-title" id="voting-title">Choose your estimate</h3>
+        <div class="cards" role="group" aria-labelledby="voting-title">
+          <button class="btn card" type="button" data-vote="0" aria-pressed="false" disabled>0</button>
+          <button class="btn card" type="button" data-vote="1" aria-pressed="false" disabled>1</button>
+          <button class="btn card" type="button" data-vote="2" aria-pressed="false" disabled>2</button>
+          <button class="btn card" type="button" data-vote="3" aria-pressed="false" disabled>3</button>
+          <button class="btn card" type="button" data-vote="5" aria-pressed="false" disabled>5</button>
+          <button class="btn card" type="button" data-vote="8" aria-pressed="false" disabled>8</button>
+          <button class="btn card" type="button" data-vote="13" aria-pressed="false" disabled>13</button>
+          <button class="btn card" type="button" data-vote="21" aria-pressed="false" disabled>21</button>
+          <button class="btn card" type="button" data-vote="?" aria-label="Unsure" aria-pressed="false" disabled>?</button>
+        </div>
+        <p class="round-status" id="round-status" role="status"></p>
+        <div class="room-actions voting-actions">
+          <button class="btn primary" id="reveal-votes" type="button" hidden>Reveal votes</button>
+          <button class="btn primary" id="reset-votes" type="button" hidden>Reset votes</button>
+        </div>
+      </section>
     </section>
 
     <footer>&copy; Planning Poker &middot; Something good is on the way</footer>
@@ -292,6 +321,7 @@
       const DROP_DELAY_MS = 1000;
       const SHUTDOWN_DELAY_MS = 2000;
       const COPY_FEEDBACK_MS = 500;
+      const ACTION_COOLDOWN_MS = 750;
       const MSG_INVALID_ROOM = 'Invalid room or room is full';
       const MSG_SERVICE_UNAVAILABLE = 'Service unavailable';
 
@@ -315,6 +345,10 @@
         leave: $('leave-room'),
         peopleTitle: $('people-title'),
         people: $('people'),
+        cards: document.querySelectorAll('[data-vote]'),
+        roundStatus: $('round-status'),
+        reveal: $('reveal-votes'),
+        reset: $('reset-votes'),
       };
 
       // The current room session, or null when not in a room
@@ -406,6 +440,14 @@
         setRoomAlert('');
         el.people.replaceChildren();
         el.peopleTitle.textContent = 'People';
+        el.roundStatus.textContent = 'Waiting for the room…';
+        el.reveal.hidden = true;
+        el.reset.hidden = true;
+        el.cards.forEach((card) => {
+          card.disabled = true;
+          card.setAttribute('aria-pressed', 'false');
+          card.removeAttribute('aria-disabled');
+        });
         el.roomTitle.focus();
       }
 
@@ -451,6 +493,12 @@
           userId: null,
           hostId: null,
           users: [],
+          revealed: false,
+          votes: null,
+          hasState: false,
+          selection: null,
+          cooldown: false,
+          actionTimer: null,
         };
         showRoomScreen(room);
         connect(session);
@@ -518,16 +566,37 @@
           setConnectionStatus('Connected');
           setRoomAlert('');
         } else if (msg.type === 'state') {
+          const wasRevealed = s.revealed;
           s.hostId = msg.hostId;
           s.users = Array.isArray(msg.users) ? msg.users : [];
+          s.revealed = msg.revealed === true;
+          s.votes = s.revealed && msg.votes && typeof msg.votes === 'object' ? msg.votes : null;
+          s.hasState = true;
+          const me = s.users.find((user) => user.id === s.userId);
+          if ((wasRevealed && !s.revealed) || (!s.cooldown && me && !me.hasVoted)) {
+            s.selection = null;
+          }
           renderPeople(s);
+          renderVoting(s);
         } else if (msg.type === 'error') {
+          s.selection = null;
           setRoomAlert(String(msg.message));
+          renderVoting(s);
         }
       }
 
       function handleClose(s, code) {
         s.socket = null;
+        s.hasState = false;
+        s.selection = null;
+        s.users = [];
+        s.hostId = null;
+        s.votes = null;
+        s.revealed = false;
+        clearTimeout(s.actionTimer);
+        s.cooldown = false;
+        renderPeople(s);
+        renderVoting(s);
         if (!s.everWelcomed) {
           giveUp(s);
           return;
@@ -562,6 +631,7 @@
       function teardown() {
         if (!session) return;
         clearTimeout(session.timer);
+        clearTimeout(session.actionTimer);
         const socket = session.socket;
         session = null;
         if (socket) socket.close();
@@ -600,11 +670,69 @@
 
           if (user.id === s.hostId) item.append(badge('Host', 'host'));
           if (isMe) item.append(badge('You', 'you'));
+          if (s.revealed) {
+            const hasVote = s.votes && Object.prototype.hasOwnProperty.call(s.votes, user.id);
+            item.append(badge(hasVote ? `Vote: ${String(s.votes[user.id])}` : 'Not voted', 'vote'));
+          } else {
+            item.append(badge(user.hasVoted ? 'Voted' : 'Not voted', 'vote'));
+          }
           return item;
         });
 
         el.people.replaceChildren(...items);
         el.peopleTitle.textContent = `People (${items.length})`;
+      }
+
+      function renderVoting(s) {
+        const ready = s.hasState && s.socket && s.socket.readyState === WebSocket.OPEN;
+        const host = ready && s.userId === s.hostId;
+        const allVoted = s.users.length > 0 && s.users.every((user) => user.hasVoted);
+        el.cards.forEach((card) => {
+          card.disabled = !ready || s.revealed;
+          card.setAttribute('aria-pressed', String(card.dataset.vote === s.selection));
+          if (s.cooldown && ready && !s.revealed) card.setAttribute('aria-disabled', 'true');
+          else card.removeAttribute('aria-disabled');
+        });
+        el.reveal.hidden = !host || s.revealed;
+        el.reset.hidden = !host || !s.revealed;
+        el.reveal.disabled = !allVoted;
+        el.reveal.setAttribute('aria-disabled', String(s.cooldown));
+        el.reset.setAttribute('aria-disabled', String(s.cooldown));
+
+        let status;
+        if (!ready) status = 'Waiting for the room…';
+        else if (s.revealed) status = 'Votes revealed. Waiting for the host to reset.';
+        else {
+          const count = s.users.filter((user) => user.hasVoted).length;
+          const selection = s.selection === null ? 'No estimate selected.' :
+            `Your selection: ${s.selection === '?' ? 'unsure' : s.selection}.`;
+          status = `${selection} ${count} of ${s.users.length} people voted.`;
+        }
+        if (el.roundStatus.textContent !== status) el.roundStatus.textContent = status;
+      }
+
+      function sendAction(s, type, value) {
+        if (!s || !s.hasState || !s.socket || s.socket.readyState !== WebSocket.OPEN || s.cooldown) return;
+        const isHost = s.userId === s.hostId;
+        if (type === 'vote' && s.revealed) return;
+        if (type === 'reveal' && (!isHost || s.revealed || !s.users.length || !s.users.every((user) => user.hasVoted))) return;
+        if (type === 'reset' && (!isHost || !s.revealed)) return;
+        try {
+          s.socket.send(JSON.stringify(type === 'vote' ? { type, value } : { type }));
+        } catch (_) {
+          s.selection = null;
+          setRoomAlert('Could not send your action. Please try again.');
+          renderVoting(s);
+          return;
+        }
+        if (type === 'vote') s.selection = value;
+        setRoomAlert('');
+        s.cooldown = true;
+        renderVoting(s);
+        s.actionTimer = setTimeout(() => {
+          s.cooldown = false;
+          if (session === s) renderVoting(s);
+        }, ACTION_COOLDOWN_MS);
       }
 
       // Copy invite link
@@ -628,6 +756,9 @@
       el.form.addEventListener('submit', onSubmit);
       el.copy.addEventListener('click', copyLink);
       el.leave.addEventListener('click', leaveRoom);
+      el.cards.forEach((card) => card.addEventListener('click', () => sendAction(session, 'vote', card.dataset.vote)));
+      el.reveal.addEventListener('click', () => sendAction(session, 'reveal'));
+      el.reset.addEventListener('click', () => sendAction(session, 'reset'));
       window.addEventListener('popstate', () => {
         teardown();
         showStartScreen();
