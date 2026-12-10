@@ -26,6 +26,14 @@ On the start screen, use the Professional mode switch to choose a playful or pro
 2. Open it in VS Code.
 3. Open Copilot Chat and start working with the agent.
 
+## Voting
+
+Create a room or follow an invite link, then choose an estimate. Your selection
+is private until the host reveals the votes, and you can change it beforehand.
+The host can reveal when everyone currently in the room has voted, then reset
+the revealed round to start again. If a voting action fails or you disconnect,
+check your selection and vote again after reconnecting.
+
 ## Project structure
 
 | Path | Contents |

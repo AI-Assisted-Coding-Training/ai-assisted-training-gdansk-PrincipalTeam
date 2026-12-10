@@ -18,7 +18,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 | Path | Contents |
 |---|---|
-| `index.html` | The application: a single self-contained HTML file (start screen to create or join a room, live room screen) |
+| `index.html` | The application: a single self-contained HTML file (create/join, live room, private voting, reveal and reset) |
 | `.github/workflows/deploy-pages.yml` | Deploys `index.html` to GitHub Pages on every push to `main` (Pages source must be set to "GitHub Actions") |
 | `docs/api-contract.md` | Full backend API contract — read it before touching networking code |
 | `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`), `pull-request` (create/update PRs with a description of what changed, via `gh`) |
@@ -60,6 +60,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 - Inbound messages are rate limited (`Rate limit exceeded`, threshold undocumented): never send votes in bursts; debounce/disable controls after clicking.
 - Determine host from `state.hostId` (it can change at runtime) and "me" from `welcome.userId`.
 - Hide/disable reveal and reset for non-hosts, but treat server `error` messages as the source of truth.
+- Offer the Fibonacci values 0, 1, 2, 3, 5, 8, 13, 21 and unsure (`?`); show a participant's own choice locally and clear it on errors or disconnection. Reveal is enabled only when all current participants have voted; reset is offered after reveal.
 - Display names are not unique; disambiguate by `id` if needed. Vote values are returned verbatim, so normalise in the UI if desired.
 - No authentication: room IDs are shareable join codes, not secrets.
 - Treat all user-supplied text (names, vote values) as untrusted — never inject it as HTML.
