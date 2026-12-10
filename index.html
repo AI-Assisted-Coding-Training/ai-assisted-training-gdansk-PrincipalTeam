@@ -226,6 +226,15 @@
       color: var(--muted);
     }
     .people { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+    .team-achievements {
+      margin: 0.8rem 0 0;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid rgba(167, 139, 250, 0.7);
+      border-radius: 10px;
+      background: rgba(167, 139, 250, 0.12);
+      color: var(--ink);
+      font-weight: 700;
+    }
     .person {
       display: flex;
       flex-wrap: wrap;
@@ -333,6 +342,7 @@
           <button class="btn card" type="button" data-vote="?" aria-label="Unsure" aria-pressed="false" disabled>?</button>
         </div>
         <p class="round-status" id="round-status" role="status"></p>
+        <p class="team-achievements" id="team-achievements" role="status" aria-live="polite" aria-atomic="true" hidden></p>
         <div class="room-actions voting-actions">
           <button class="btn primary" id="reveal-votes" type="button" hidden>Reveal votes</button>
           <button class="btn primary" id="reset-votes" type="button" hidden>Reset votes</button>
@@ -350,6 +360,7 @@
       const BACKEND_HTTP = 'https://planning-poker-backend-ymq7.onrender.com';
       const BACKEND_WS = 'wss://planning-poker-backend-ymq7.onrender.com/ws';
       const DECK = 'fibonacci';
+      const FIBONACCI_VALUES = ['0', '1', '2', '3', '5', '8', '13', '21'];
       const NAME_KEY = 'planning-poker-name';
       const MODE_KEY = 'planning-poker-mode';
       const MAX_NAME_LENGTH = 32;
@@ -389,6 +400,7 @@
         people: $('people'),
         cards: document.querySelectorAll('[data-vote]'),
         roundStatus: $('round-status'),
+        achievements: $('team-achievements'),
         reveal: $('reveal-votes'),
         reset: $('reset-votes'),
       };
@@ -490,6 +502,7 @@
       function showStartScreen() {
         const room = currentRoom();
         const joining = room !== null;
+        clearAchievements();
         el.roomScreen.hidden = true;
         el.startScreen.hidden = false;
         el.startTitle.textContent = joining ? 'Join a room' : 'Create a room';
@@ -503,6 +516,7 @@
       }
 
       function showRoomScreen(room) {
+        clearAchievements();
         el.startScreen.hidden = true;
         el.roomScreen.hidden = false;
         el.roomCode.textContent = room;
@@ -649,6 +663,7 @@
           }
           renderPeople(s);
           renderVoting(s);
+          renderAchievements(s, !wasRevealed && s.revealed);
         } else if (msg.type === 'error') {
           s.selection = null;
           setRoomAlert(String(msg.message));
@@ -668,6 +683,7 @@
         s.cooldown = false;
         renderPeople(s);
         renderVoting(s);
+        renderAchievements(s);
         if (!s.everWelcomed) {
           giveUp(s);
           return;
@@ -780,6 +796,41 @@
           status = `${selection} ${count} of ${s.users.length} people voted.`;
         }
         if (el.roundStatus.textContent !== status) el.roundStatus.textContent = status;
+      }
+
+      function teamAchievements(votes) {
+        const values = Object.values(votes);
+        if (!values.length) return [];
+
+        const achievements = [];
+        if (values.every((value) => value === values[0])) achievements.push('Unanimous');
+
+        const positions = values
+          .filter((value) => value !== '?')
+          .map((value) => FIBONACCI_VALUES.indexOf(value))
+          .filter((position) => position !== -1);
+        if (positions.length >= 2 && Math.max(...positions) - Math.min(...positions) <= 1) {
+          achievements.push('Close call');
+        }
+        return achievements;
+      }
+
+      function clearAchievements() {
+        el.achievements.hidden = true;
+        el.achievements.textContent = '';
+      }
+
+      function renderAchievements(s, announce = false) {
+        if (mode !== 'playful' || !s.revealed || !s.votes) {
+          clearAchievements();
+          return;
+        }
+        const achievements = teamAchievements(s.votes);
+        const text = achievements.length ? achievements.join(' · ') : 'No team achievement this round.';
+        if (announce || el.achievements.textContent !== text) {
+          el.achievements.textContent = text;
+        }
+        el.achievements.hidden = false;
       }
 
       function sendAction(s, type, value) {

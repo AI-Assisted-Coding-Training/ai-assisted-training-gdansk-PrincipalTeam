@@ -20,6 +20,8 @@ Preflight check: Copilot Chat must reply to `Hello`.
 
 On the start screen, use the Professional mode switch to choose a playful or professional experience. The choice is saved on this device and stays fixed while you are in a room. If the browser cannot save it, playful mode is used for that visit. Reduced-motion preferences are respected in both modes.
 
+After votes are revealed in playful mode, the room shows shared team achievements such as **Unanimous** or **Close call**. These are derived from the revealed votes and are not shown in professional mode.
+
 ## Getting started
 
 1. Clone the repository.

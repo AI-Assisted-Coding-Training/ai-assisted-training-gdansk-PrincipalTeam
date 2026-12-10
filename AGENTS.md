@@ -18,7 +18,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 | Path | Contents |
 |---|---|
-| `index.html` | The application: a single self-contained HTML file (create/join, live room, private voting, reveal and reset) |
+| `index.html` | The application: a single self-contained HTML file (create/join, live room, private voting, reveal, reset and playful team achievements) |
 | `.github/workflows/deploy-pages.yml` | Deploys `index.html` to GitHub Pages on every push to `main` (Pages source must be set to "GitHub Actions") |
 | `docs/api-contract.md` | Full backend API contract — read it before touching networking code |
 | `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`), `pull-request` (create/update PRs with a description of what changed, via `gh`) |
@@ -33,6 +33,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
 - The start screen owns the shared `mode` state (`playful` or `professional`), reflected by `mode-playful` or `mode-professional` on the root element. Future animations, card effects, and gamification must use this shared state/class: professional mode excludes them, and playful effects must honour reduced motion. Do not define separate mode state for those features.
+- Team achievements are derived only from the latest revealed vote snapshot, shown and politely announced in playful mode, and kept in memory only. Do not rank or single out participants; clear achievements on reset, disconnect or leave.
 
 ## Backend API summary (details in `docs/api-contract.md`)
 
