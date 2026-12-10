@@ -476,7 +476,7 @@
         }
         nameError.textContent = '';
         nameInput.removeAttribute('aria-invalid');
-        if (!result.isGuest) storeName(result.name);
+        storeName(result.name);
 
         const creating = joinRoomId === null;
         const room = creating ? generateRoomId(randomBytes) : joinRoomId;
