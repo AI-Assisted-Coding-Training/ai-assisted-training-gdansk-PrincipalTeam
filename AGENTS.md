@@ -18,7 +18,8 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 | Path | Contents |
 |---|---|
-| `index.html` | The application: a single self-contained HTML file (currently a "Coming soon" page) |
+| `index.html` | The application: a single self-contained HTML file. Start screen (create room / join via `?room=` link), connecting/failed screens and the room screen with the live people list. Its `#7-core` script section is DOM-free so the tests can load it |
+| `tests/` | Development-only tests, not deployed. `node --test tests/room.test.js` covers room ID/name validation, duplicate-name numbering and the connection/retry logic (fake timers and sockets) |
 | `.github/workflows/deploy-pages.yml` | Deploys `index.html` to GitHub Pages on every push to `main` (Pages source must be set to "GitHub Actions") |
 | `docs/api-contract.md` | Full backend API contract — read it before touching networking code |
 | `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `implement-ticket` (ticket → branch → plan/grill/implement/test → PR, each task reviewed by a different-model-family subagent), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`), `pull-request` (create/update PRs with a description of what changed, via `gh`) |
@@ -53,7 +54,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 ## Frontend behaviour rules
 
 - No reconnect/resume on the backend: every connection is a new user (new `id`, no vote, no host rights). Implement client-side reconnect that repeats the normal join flow; on close code `1001 "server_shutdown"` retry after a short delay (the host may be spinning up).
-- The backend is hosted on Render and may be asleep (cold start): show a "connecting…" state, optionally wake it with `GET /health` (no-cors/opaque or image-less ping; the response isn't readable cross-origin) before opening the socket, and retry with backoff.
+- The backend is hosted on Render and may be asleep (cold start): show a "connecting…" state, optionally wake it with `GET /health` (no-cors/opaque or image-less ping; the response isn't readable cross-origin) before opening the socket, and retry with backoff. Current implementation (story #7): each attempt times out after 10 s, with one immediate attempt then up to 5 retries 3 s apart, after which it shows "Invalid room or room is full" (never reached `welcome`) or "Service unavailable" (a working connection was lost) and stops retrying.
 - Browsers do not expose the HTTP status of a rejected WebSocket upgrade. If the socket fails before `welcome`, validate `room`/`name`/`deck` client-side first, then show a generic "invalid room or room is full" message rather than assuming a network failure.
 - Inbound messages are rate limited (`Rate limit exceeded`, threshold undocumented): never send votes in bursts; debounce/disable controls after clicking.
 - Determine host from `state.hostId` (it can change at runtime) and "me" from `welcome.userId`.
