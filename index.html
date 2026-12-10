@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Planning Poker — Coming soon</title>
-  <meta name="description" content="Planning Poker: join a room, vote privately, reveal together and agree on an estimate. Coming soon.">
+  <title>Planning Poker</title>
+  <meta name="description" content="Planning Poker: join a room, vote privately, reveal together and agree on an estimate.">
   <meta name="theme-color" content="#0b1020">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1020'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23a78bfa'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
   <style>
@@ -15,7 +15,6 @@
       --violet: #a78bfa;
       --cyan: #22d3ee;
       --pink: #f472b6;
-      --card-w: clamp(78px, 17vw, 128px);
     }
 
     * { box-sizing: border-box; }
@@ -82,35 +81,6 @@
       text-align: center;
     }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.45rem 1rem;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .pill i {
-      width: 0.55rem;
-      height: 0.55rem;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      70%  { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
-    }
-
     h1 {
       margin: 1.4rem 0 0.8rem;
       font-size: clamp(2.6rem, 9vw, 5.5rem);
@@ -137,145 +107,120 @@
     }
     .tagline b { color: var(--ink); font-weight: 600; }
 
-    /* Card fan */
-    .fan {
-      display: flex;
-      justify-content: center;
-      margin: clamp(2.2rem, 7vw, 3.5rem) 0 1.8rem;
-      padding-top: 1.5rem;
-      perspective: 1000px;
-    }
-
-    .card {
-      --rot: calc((var(--i) - 2) * 9deg);
-      --lift: 0rem;
-      width: var(--card-w);
-      aspect-ratio: 5 / 7;
-      margin: 0 calc(var(--card-w) * -0.14);
-      padding: 0;
-      border: 0;
-      background: none;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      transform: translateY(var(--lift)) rotate(var(--rot));
-      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-      animation: float 5s ease-in-out infinite;
-      animation-delay: calc(var(--i) * -0.9s);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .card:nth-child(2), .card:nth-child(4) { --lift: 0.6rem; }
-    .card:nth-child(1), .card:nth-child(5) { --lift: 1.2rem; }
-    .card:hover,
-    .card:focus-visible {
-      transform: translateY(calc(var(--lift) - 1.2rem)) rotate(var(--rot)) scale(1.06);
-      z-index: 2;
-    }
-    .card:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; border-radius: 14px; }
-
-    @keyframes float {
-      0%, 100% { translate: 0 0; }
-      50%      { translate: 0 -8px; }
-    }
-
-    .inner {
-      display: block;
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.4, 1);
-      transition-delay: calc(var(--i) * 70ms);
-    }
-    .card[aria-pressed="true"] .inner { transform: rotateY(180deg); }
-
-    .face {
-      position: absolute;
-      inset: 0;
-      border-radius: clamp(10px, 2vw, 16px);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-      overflow: hidden;
-    }
-
-    .back {
-      background:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22) 0 18%, transparent 19%),
-        repeating-conic-gradient(from 0deg, #4c1d95 0 15deg, #6d28d9 0 30deg);
-      display: grid;
-      place-items: center;
-      font-size: calc(var(--card-w) * 0.38);
-      color: #fff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-    }
-    .back::after {
-      content: "";
-      position: absolute;
-      inset: 7%;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      border-radius: inherit;
-    }
-
-    .front {
-      transform: rotateY(180deg);
-      background: linear-gradient(160deg, #ffffff, #e4e8ff);
-      color: #1b1446;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: calc(var(--card-w) * 0.46);
-      letter-spacing: -0.04em;
-    }
-    .front::before,
-    .front::after {
-      content: attr(data-v);
-      position: absolute;
-      font-size: calc(var(--card-w) * 0.16);
-      font-weight: 700;
-      letter-spacing: 0;
-    }
-    .front::before { top: 7%; left: 10%; }
-    .front::after  { bottom: 7%; right: 10%; transform: rotate(180deg); }
-    .card:nth-child(odd) .front { color: #5b21b6; }
-    .card:nth-child(even) .front { color: #0e7490; }
-
-    /* Reveal button */
-    .reveal {
-      appearance: none;
-      border: 0;
-      padding: 0.9rem 2rem;
-      border-radius: 999px;
-      font: inherit;
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.04em;
-      color: #0b1020;
-      background: linear-gradient(100deg, var(--violet), var(--cyan));
-      box-shadow: 0 10px 30px -8px rgba(167, 139, 250, 0.7);
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .reveal:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -8px rgba(34, 211, 238, 0.7); }
-    .reveal:active { transform: translateY(0); }
-    .reveal:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-
-    .hint {
-      margin: 1.2rem 0 0;
-      min-height: 1.5em;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
-
     footer {
       margin-top: clamp(2rem, 6vw, 3.5rem);
       font-size: 0.8rem;
       color: rgba(164, 171, 200, 0.7);
     }
 
-    @media (max-width: 420px) {
-      .card { margin: 0 calc(var(--card-w) * -0.2); }
+    [hidden] { display: none !important; }
+
+    /* Start and room screens */
+    .alert {
+      margin: 0 auto 1.2rem;
+      max-width: 34rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--pink);
+      border-radius: 10px;
+      background: rgba(244, 114, 182, 0.12);
+      color: #fce7f3;
+      text-align: left;
     }
+    .status {
+      min-height: 1.5em;
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      margin: 0 auto;
+      padding: clamp(1.4rem, 4vw, 2rem);
+      max-width: 34rem;
+      text-align: left;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .panel-title { margin: 0 0 1.1rem; font-size: 1.4rem; font-weight: 700; }
+    .panel-title:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; border-radius: 4px; }
+    .panel-title code,
+    .join-note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95em;
+      color: var(--cyan);
+    }
+
+    .join-note { margin: 0 0 1rem; }
+    .field { margin: 0 0 1.2rem; }
+    .field label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+    .field input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--muted);
+      border-radius: 10px;
+      background: rgba(11, 16, 32, 0.7);
+      color: var(--ink);
+      font: inherit;
+    }
+    .field input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .field input[aria-invalid="true"] { border-color: #fda4af; }
+    .help { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--muted); }
+
+    .btn {
+      appearance: none;
+      padding: 0.7rem 1.4rem;
+      border: 1px solid var(--muted);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary {
+      border-color: transparent;
+      color: #0b1020;
+      background: linear-gradient(100deg, var(--violet), var(--cyan));
+    }
+    .btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .room-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .list-title {
+      margin: 0 0 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .people { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+    .person {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.6rem;
+      padding: 0.6rem 0.8rem;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .person.me { border-color: var(--cyan); }
+    .person-name { font-weight: 600; overflow-wrap: anywhere; }
+    .badge {
+      padding: 0.15rem 0.55rem;
+      border: 1px solid var(--muted);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .badge.host { border-color: var(--violet); background: var(--violet); color: #0b1020; }
+    .badge.you { border-color: var(--cyan); color: var(--cyan); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -291,8 +236,6 @@
   <div class="grid" aria-hidden="true"></div>
 
   <main>
-    <div class="pill"><i aria-hidden="true"></i> Coming soon</div>
-
     <h1>Planning <span class="grad">Poker</span></h1>
 
     <p class="tagline">
@@ -300,26 +243,34 @@
       Agile estimation, without the awkward anchoring.
     </p>
 
-    <div class="fan" role="group" aria-label="Sample estimation cards">
-      <button class="card" style="--i:0" type="button" aria-pressed="false" aria-label="Card 1">
-        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="1">1</span></span>
-      </button>
-      <button class="card" style="--i:1" type="button" aria-pressed="false" aria-label="Card 3">
-        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="3">3</span></span>
-      </button>
-      <button class="card" style="--i:2" type="button" aria-pressed="false" aria-label="Card 5">
-        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="5">5</span></span>
-      </button>
-      <button class="card" style="--i:3" type="button" aria-pressed="false" aria-label="Card 8">
-        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="8">8</span></span>
-      </button>
-      <button class="card" style="--i:4" type="button" aria-pressed="false" aria-label="Card 13">
-        <span class="inner"><span class="face back" aria-hidden="true">&spades;</span><span class="face front" data-v="13">13</span></span>
-      </button>
-    </div>
+    <section class="panel" id="start-screen" aria-labelledby="start-title">
+      <h2 class="panel-title" id="start-title">Create a room</h2>
+      <p class="join-note" id="join-note" hidden>You're invited to room <code id="join-code"></code>. Enter your display name to join.</p>
+      <div class="alert" id="start-alert" role="alert" hidden></div>
+      <form id="start-form" novalidate>
+        <div class="field">
+          <label for="display-name">Display name</label>
+          <input id="display-name" name="displayName" type="text" autocomplete="nickname" aria-describedby="name-help start-alert">
+          <p class="help" id="name-help">Up to 32 characters. Leave empty to join as Guest.</p>
+        </div>
+        <div class="room-actions">
+          <button class="btn primary" id="start-submit" type="submit">Create room</button>
+        </div>
+      </form>
+    </section>
 
-    <button class="reveal" id="reveal" type="button">Reveal the cards</button>
-    <p class="hint" id="hint" aria-live="polite">Votes stay hidden until everyone is ready.</p>
+    <section class="panel" id="room-screen" aria-labelledby="room-title" hidden>
+      <h2 class="panel-title" id="room-title" tabindex="-1">Room <code id="room-code"></code></h2>
+      <p class="status" id="connection-status" role="status"></p>
+      <div class="alert" id="room-alert" role="alert" hidden></div>
+      <div class="room-actions">
+        <button class="btn" id="copy-link" type="button">Copy invite link</button>
+        <button class="btn" id="leave-room" type="button">Leave room</button>
+      </div>
+      <p class="status" id="copy-status" role="status"></p>
+      <h3 class="list-title" id="people-title">People</h3>
+      <ul class="people" id="people" aria-labelledby="people-title"></ul>
+    </section>
 
     <footer>&copy; Planning Poker &middot; Something good is on the way</footer>
   </main>
@@ -328,36 +279,361 @@
     (function () {
       'use strict';
 
-      const cards = Array.from(document.querySelectorAll('.card'));
-      const button = document.getElementById('reveal');
-      const hint = document.getElementById('hint');
+      const BACKEND_HTTP = 'https://planning-poker-backend-ymq7.onrender.com';
+      const BACKEND_WS = 'wss://planning-poker-backend-ymq7.onrender.com/ws';
+      const DECK = 'fibonacci';
+      const NAME_KEY = 'planning-poker-name';
+      const MAX_NAME_LENGTH = 32;
+      const ROOM_PATTERN = /^[a-z0-9]{4,32}(-[a-z0-9]{4,32})*$/;
+      const MAX_ROOM_LENGTH = 128;
+      const MAX_RETRIES = 5;
+      const RETRY_DELAY_MS = 3000;
+      const HEALTH_TIMEOUT_MS = 30000;
+      const DROP_DELAY_MS = 1000;
+      const SHUTDOWN_DELAY_MS = 2000;
+      const COPY_FEEDBACK_MS = 500;
+      const MSG_INVALID_ROOM = 'Invalid room or room is full';
+      const MSG_SERVICE_UNAVAILABLE = 'Service unavailable';
 
-      function render() {
-        const flipped = cards.filter((c) => c.getAttribute('aria-pressed') === 'true').length;
-        const all = flipped === cards.length;
-        button.textContent = all ? 'Reset' : 'Reveal the cards';
-        hint.textContent = all
-          ? 'All votes revealed. Estimate it together.'
-          : 'Votes stay hidden until everyone is ready.';
+      const $ = (id) => document.getElementById(id);
+      const el = {
+        startScreen: $('start-screen'),
+        startTitle: $('start-title'),
+        joinNote: $('join-note'),
+        joinCode: $('join-code'),
+        startAlert: $('start-alert'),
+        form: $('start-form'),
+        name: $('display-name'),
+        submit: $('start-submit'),
+        roomScreen: $('room-screen'),
+        roomTitle: $('room-title'),
+        roomCode: $('room-code'),
+        status: $('connection-status'),
+        roomAlert: $('room-alert'),
+        copy: $('copy-link'),
+        copyStatus: $('copy-status'),
+        leave: $('leave-room'),
+        peopleTitle: $('people-title'),
+        people: $('people'),
+      };
+
+      // The current room session, or null when not in a room
+      let session = null;
+      let copyTimer = null;
+
+      // Room IDs and display names
+
+      function isValidRoom(room) {
+        return room.length <= MAX_ROOM_LENGTH && ROOM_PATTERN.test(room);
       }
 
-      function setAll(value) {
-        cards.forEach((c) => c.setAttribute('aria-pressed', String(value)));
-        render();
+      function generateRoomId() {
+        const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        const bytes = new Uint32Array(8);
+        crypto.getRandomValues(bytes);
+        const chars = Array.from(bytes, (b) => alphabet[b % alphabet.length]);
+        return chars.slice(0, 4).join('') + '-' + chars.slice(4).join('');
       }
 
-      cards.forEach((card) => {
-        card.addEventListener('click', () => {
-          const next = card.getAttribute('aria-pressed') !== 'true';
-          card.setAttribute('aria-pressed', String(next));
-          render();
+      function resolveName(raw) {
+        const name = raw.trim();
+        if (name.length > MAX_NAME_LENGTH) {
+          return { error: 'Display name is too long. Use 32 characters or fewer.' };
+        }
+        return { name: name || 'Guest' };
+      }
+
+      function loadSavedName() {
+        try {
+          return localStorage.getItem(NAME_KEY) || '';
+        } catch (_) {
+          // Storage can be blocked, for example in some private modes
+          return '';
+        }
+      }
+
+      function saveName(name) {
+        try {
+          localStorage.setItem(NAME_KEY, name);
+        } catch (_) {
+          // Ignored: the name is simply not remembered
+        }
+      }
+
+      function currentRoom() {
+        return new URLSearchParams(location.search).get('room');
+      }
+
+      // Messages
+
+      function setStartAlert(message) {
+        el.startAlert.hidden = !message;
+        el.startAlert.textContent = message;
+      }
+
+      function setRoomAlert(message) {
+        el.roomAlert.hidden = !message;
+        el.roomAlert.textContent = message;
+      }
+
+      function setConnectionStatus(text) {
+        el.status.textContent = text;
+      }
+
+      // Screens
+
+      function showStartScreen() {
+        const room = currentRoom();
+        const joining = room !== null;
+        el.roomScreen.hidden = true;
+        el.startScreen.hidden = false;
+        el.startTitle.textContent = joining ? 'Join a room' : 'Create a room';
+        el.joinNote.hidden = !joining;
+        el.joinCode.textContent = joining ? room : '';
+        el.submit.textContent = joining ? 'Join room' : 'Create room';
+        el.name.value = loadSavedName();
+        el.name.removeAttribute('aria-invalid');
+        setStartAlert(joining && !isValidRoom(room) ? MSG_INVALID_ROOM : '');
+        el.name.focus();
+      }
+
+      function showRoomScreen(room) {
+        el.startScreen.hidden = true;
+        el.roomScreen.hidden = false;
+        el.roomCode.textContent = room;
+        el.copy.textContent = 'Copy invite link';
+        el.copyStatus.textContent = '';
+        setRoomAlert('');
+        el.people.replaceChildren();
+        el.peopleTitle.textContent = 'People';
+        el.roomTitle.focus();
+      }
+
+      // Entering and leaving
+
+      function onSubmit(event) {
+        event.preventDefault();
+        const room = currentRoom();
+        if (room !== null && !isValidRoom(room)) {
+          setStartAlert(MSG_INVALID_ROOM);
+          return;
+        }
+        const { name, error } = resolveName(el.name.value);
+        if (error) {
+          el.name.setAttribute('aria-invalid', 'true');
+          setStartAlert(error);
+          el.name.focus();
+          return;
+        }
+        el.name.removeAttribute('aria-invalid');
+        setStartAlert('');
+        if (el.name.value.trim()) saveName(name);
+
+        if (room === null) {
+          const newRoom = generateRoomId();
+          history.pushState(null, '', `?room=${newRoom}`);
+          startSession(newRoom, name, DECK);
+        } else {
+          startSession(room, name, null);
+        }
+      }
+
+      function startSession(room, name, deck) {
+        teardown();
+        session = {
+          room,
+          name,
+          deck,
+          socket: null,
+          timer: null,
+          retries: 0,
+          everWelcomed: false,
+          userId: null,
+          hostId: null,
+          users: [],
+        };
+        showRoomScreen(room);
+        connect(session);
+      }
+
+      function leaveRoom() {
+        teardown();
+        clearTimeout(copyTimer);
+        history.pushState(null, '', location.pathname);
+        showStartScreen();
+      }
+
+      // Connection lifecycle
+
+      function connect(s) {
+        s.timer = null;
+        setConnectionStatus(s.everWelcomed ? 'Reconnecting…' : 'Connecting…');
+        wakeBackend().then((awake) => {
+          if (session !== s) return;
+          if (awake) openSocket(s);
+          else retryLater(s, RETRY_DELAY_MS);
         });
+      }
+
+      // Pings /health to wake a sleeping backend. The response is opaque in no-cors mode,
+      // so only a network failure or a timeout counts as "not awake".
+      function wakeBackend() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
+        return fetch(`${BACKEND_HTTP}/health`, {
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+          .then(() => true, () => false)
+          .finally(() => clearTimeout(timeout));
+      }
+
+      function openSocket(s) {
+        const params = new URLSearchParams({ room: s.room, name: s.name });
+        if (s.deck) params.set('deck', s.deck);
+        const socket = new WebSocket(`${BACKEND_WS}?${params}`);
+        s.socket = socket;
+        socket.addEventListener('message', (event) => {
+          if (session === s) handleMessage(s, event.data);
+        });
+        socket.addEventListener('close', (event) => {
+          if (session === s) handleClose(s, event.code);
+        });
+      }
+
+      function handleMessage(s, raw) {
+        let msg;
+        try {
+          msg = JSON.parse(raw);
+        } catch (_) {
+          return;
+        }
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'welcome') {
+          s.everWelcomed = true;
+          s.retries = 0;
+          s.userId = msg.userId;
+          setConnectionStatus('Connected');
+          setRoomAlert('');
+        } else if (msg.type === 'state') {
+          s.hostId = msg.hostId;
+          s.users = Array.isArray(msg.users) ? msg.users : [];
+          renderPeople(s);
+        } else if (msg.type === 'error') {
+          setRoomAlert(String(msg.message));
+        }
+      }
+
+      function handleClose(s, code) {
+        s.socket = null;
+        if (!s.everWelcomed) {
+          giveUp(s);
+          return;
+        }
+        setConnectionStatus('Reconnecting…');
+        retryLater(s, code === 1001 ? SHUTDOWN_DELAY_MS : DROP_DELAY_MS);
+      }
+
+      function retryLater(s, delay) {
+        if (s.retries >= MAX_RETRIES) {
+          giveUp(s);
+          return;
+        }
+        s.retries += 1;
+        s.timer = setTimeout(() => connect(s), delay);
+      }
+
+      // Never joined: back to the start screen with the invalid-room message.
+      // Lost after joining: stay in the room with the service-unavailable message.
+      function giveUp(s) {
+        const wasInRoom = s.everWelcomed;
+        teardown();
+        if (wasInRoom) {
+          setConnectionStatus('Disconnected');
+          setRoomAlert(MSG_SERVICE_UNAVAILABLE);
+        } else {
+          showStartScreen();
+          setStartAlert(MSG_INVALID_ROOM);
+        }
+      }
+
+      function teardown() {
+        if (!session) return;
+        clearTimeout(session.timer);
+        const socket = session.socket;
+        session = null;
+        if (socket) socket.close();
+      }
+
+      // People list
+
+      function badge(text, variant) {
+        const span = document.createElement('span');
+        span.className = `badge ${variant}`;
+        span.textContent = text;
+        return span;
+      }
+
+      // Duplicate names get a number suffix (for example user1, user2)
+      function renderPeople(s) {
+        const totals = new Map();
+        s.users.forEach((user) => totals.set(user.name, (totals.get(user.name) || 0) + 1));
+        const seen = new Map();
+
+        const items = s.users.map((user) => {
+          let label = String(user.name);
+          if (totals.get(user.name) > 1) {
+            const n = (seen.get(user.name) || 0) + 1;
+            seen.set(user.name, n);
+            label += n;
+          }
+          const isMe = user.id === s.userId;
+          const item = document.createElement('li');
+          item.className = isMe ? 'person me' : 'person';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'person-name';
+          nameEl.textContent = label;
+          item.append(nameEl);
+
+          if (user.id === s.hostId) item.append(badge('Host', 'host'));
+          if (isMe) item.append(badge('You', 'you'));
+          return item;
+        });
+
+        el.people.replaceChildren(...items);
+        el.peopleTitle.textContent = `People (${items.length})`;
+      }
+
+      // Copy invite link
+
+      function copyLink() {
+        const link = location.href;
+        Promise.resolve()
+          .then(() => navigator.clipboard.writeText(link))
+          .then(() => {
+            el.copy.textContent = 'Link copied!';
+            el.copyStatus.textContent = 'Link copied!';
+            clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+              el.copy.textContent = 'Copy invite link';
+            }, COPY_FEEDBACK_MS);
+          }, () => {
+            el.copyStatus.textContent = 'Clipboard access denied. Copy the link from the address bar.';
+          });
+      }
+
+      el.form.addEventListener('submit', onSubmit);
+      el.copy.addEventListener('click', copyLink);
+      el.leave.addEventListener('click', leaveRoom);
+      window.addEventListener('popstate', () => {
+        teardown();
+        showStartScreen();
       });
 
-      button.addEventListener('click', () => {
-        const all = cards.every((c) => c.getAttribute('aria-pressed') === 'true');
-        setAll(!all);
-      });
+      showStartScreen();
     })();
   </script>
 </body>

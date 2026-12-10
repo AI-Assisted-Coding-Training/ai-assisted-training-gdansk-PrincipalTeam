@@ -18,7 +18,7 @@ Planning Poker is a web application for agile estimation. Team members join a sh
 
 | Path | Contents |
 |---|---|
-| `index.html` | The application: a single self-contained HTML file (currently a "Coming soon" page) |
+| `index.html` | The application: a single self-contained HTML file (start screen to create or join a room, live room screen) |
 | `.github/workflows/deploy-pages.yml` | Deploys `index.html` to GitHub Pages on every push to `main` (Pages source must be set to "GitHub Actions") |
 | `docs/api-contract.md` | Full backend API contract — read it before touching networking code |
 | `.agents/skills/` | Agent skills: `backlog-assistant` (epics/stories, GitHub Issues/Projects via `gh`), `grilling` (stress-test plans), `process-transcripts` (`transcripts/in/` → `transcripts/out/`, originals archived to `transcripts/archive/`), `pull-request` (create/update PRs with a description of what changed, via `gh`) |
